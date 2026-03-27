@@ -1,0 +1,22 @@
+# Java build outputs
+**/target/
+**/bin/
+**/out/
+
+# Test and report artifacts
+**/test-output/
+**/surefire-reports/
+**/extent-report/
+**/screenshots/
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

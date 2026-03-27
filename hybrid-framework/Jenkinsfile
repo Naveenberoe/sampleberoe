@@ -1,0 +1,40 @@
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JDK11'
+        maven 'Maven3'
+    }
+
+    options {
+        timestamps()
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+    }
+
+    parameters {
+        choice(name: 'BROWSER', choices: ['chrome', 'edge', 'firefox'], description: 'Browser for Selenium tests')
+        choice(name: 'ENV', choices: ['qa', 'stage', 'prod'], description: 'Target environment')
+        booleanParam(name: 'HEADLESS', defaultValue: true, description: 'Run browser in headless mode')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build and Test') {
+            steps {
+                bat "mvn clean test -Dbrowser=%BROWSER% -Denv=%ENV% -Dheadless=%HEADLESS%"
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'test-output/**/*', allowEmptyArchive: true
+            junit testResults: '**/surefire-reports/*.xml', allowEmptyResults: true
+        }
+    }
+}
